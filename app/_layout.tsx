@@ -16,6 +16,14 @@ export default function RootLayout() {
             name="(auth)/sign-up"
             options={{ headerShown: true, title: 'Create Account', presentation: 'modal' }}
           />
+          <Stack.Screen
+            name="session/[id]"
+            options={{ headerShown: true, title: 'Live Session' }}
+          />
+          <Stack.Screen
+            name="musician/[id]"
+            options={{ headerShown: true, title: 'Musician Profile' }}
+          />
         </Stack>
       </AuthProvider>
     </QueryProvider>
