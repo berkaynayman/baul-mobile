@@ -88,7 +88,11 @@ export const baulApi = {
   updateLiveSession: (id: string, input: UpdateLiveSessionInput) =>
     apiClient.patch<LiveSession>(`/v1/live-sessions/${id}`, input).then((r) => r.data),
   endLiveSession: (id: string) =>
-    apiClient.post<LiveSession>(`/v1/live-sessions/${id}/end`).then((r) => r.data),
+  apiClient
+    .post<LiveSession>(`/v1/live-sessions/${id}/end`, undefined, {
+      headers: { 'Content-Type': null },
+    })
+    .then((r) => r.data),
   getNearbySessions: (input: NearbySessionsInput) =>
     apiClient.post<NearbyLiveSession[]>('/v1/live-sessions/nearby', input).then((r) => r.data),
 
