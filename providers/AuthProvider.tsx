@@ -1,5 +1,10 @@
 import { baulApi } from '@/api/baulApi';
 import type { AccountMe } from '@/api/types';
+import {
+  disableAndroidPushForCurrentUser,
+  registerAndroidPushForCurrentUser,
+  type PushSyncResult,
+} from '@/lib/pushNotifications';
 import { supabase } from '@/lib/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,6 +15,8 @@ interface AuthContextValue {
   account: AccountMe | null;
   isInitializing: boolean;
   isAccountLoading: boolean;
+  pushStatus: PushSyncResult | null;
+  syncAndroidPush: () => Promise<PushSyncResult>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<{ needsEmailVerification: boolean }>;
   signOut: () => Promise<void>;
@@ -21,6 +28,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
+  const [pushStatus, setPushStatus] = useState<PushSyncResult | null>(null);
   const qc = useQueryClient();
 
   useEffect(() => {
@@ -36,6 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       if (!nextSession) {
+        setPushStatus(null);
         qc.clear();
       }
     });
@@ -56,6 +65,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     enabled: Boolean(session?.access_token),
   });
 
+  const syncAndroidPush = async () => {
+    const result = await registerAndroidPushForCurrentUser();
+    setPushStatus(result);
+    return result;
+  };
+
+  useEffect(() => {
+    if (session?.access_token) {
+      syncAndroidPush();
+    }
+  }, [session?.user.id]);
+
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
@@ -74,9 +95,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    // Phase 4: disable Android push installation before signing out
+    await disableAndroidPushForCurrentUser();
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    setPushStatus(null);
     qc.clear();
   };
 
@@ -91,6 +113,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         account,
         isInitializing,
         isAccountLoading,
+        pushStatus,
+        syncAndroidPush,
         signIn,
         signUp,
         signOut,
