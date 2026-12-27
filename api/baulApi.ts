@@ -32,7 +32,11 @@ export const baulApi = {
   getMusician: (id: string) =>
     apiClient.get<MusicianProfile>(`/v1/musicians/${id}`).then((r) => r.data),
   followMusician: (id: string) =>
-    apiClient.put<{ isFollowing: boolean }>(`/v1/musicians/${id}/follow`).then((r) => r.data),
+    apiClient
+      .put<{ isFollowing: boolean }>(`/v1/musicians/${id}/follow`, undefined, {
+        headers: { 'Content-Type': null },
+      })
+      .then((r) => r.data),
   unfollowMusician: (id: string) =>
     apiClient.delete<{ isFollowing: boolean }>(`/v1/musicians/${id}/follow`).then((r) => r.data),
 
@@ -56,12 +60,16 @@ export const baulApi = {
       .get<PaginatedResponse<Performance>>(`/v1/musicians/${musicianId}/performances`, { params })
       .then((r) => r.data),
   markInterest: (performanceId: string) =>
-    apiClient
-      .put<{ isInterested: boolean }>(`/v1/performances/${performanceId}/interest`)
-      .then((r) => r.data),
+  apiClient
+    .put<{ isInterested: boolean }>(`/v1/performances/${performanceId}/interest`, undefined, {
+      headers: { 'Content-Type': null },
+    })
+    .then((r) => r.data),
   clearInterest: (performanceId: string) =>
     apiClient
-      .delete<{ isInterested: boolean }>(`/v1/performances/${performanceId}/interest`)
+      .delete<{ isInterested: boolean }>(`/v1/performances/${performanceId}/interest`, {
+        headers: { 'Content-Type': null },
+      })
       .then((r) => r.data),
 
   // Live Sessions

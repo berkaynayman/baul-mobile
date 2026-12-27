@@ -14,6 +14,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   CANNOT_FOLLOW_SELF: 'You cannot follow your own musician profile.',
   RATE_LIMITED: 'Too many requests. Please wait a moment and try again.',
   NETWORK_ERROR: 'Unable to connect to the server. Check your internet connection.',
+  REPORT_ALREADY_SUBMITTED: 'You have already submitted a report for this item.',
 };
 
 export function getErrorMessage(error: unknown): string {
