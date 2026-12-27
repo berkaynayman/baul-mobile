@@ -2,21 +2,24 @@ import { baulApi } from '@/api/baulApi';
 import { BaulApiError } from '@/api/client';
 import { getErrorMessage } from '@/api/errorMessages';
 import { formatDateTime } from '@/features/performance/DateTimeField';
+import ReportModal from '@/features/report/ReportModal';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
-      ActivityIndicator,
-      Pressable,
-      ScrollView,
-      StyleSheet,
-      Text,
-      View,
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
 export default function LiveSessionDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const [reportOpen, setReportOpen] = useState(false);
 
   const { data: session, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['live-session', id],
@@ -124,6 +127,28 @@ export default function LiveSessionDetailScreen() {
       >
         <Text style={styles.primaryBtnText}>View Musician Profile</Text>
       </Pressable>
+
+      <Pressable
+        style={{ marginTop: 12, alignItems: 'center', paddingVertical: 10 }}
+        onPress={() => {
+          if (!session) {
+            router.push('/(auth)/sign-in');
+            return;
+          }
+          setReportOpen(true);
+        }}
+      >
+        <Text style={{ color: '#b91c1c', fontSize: 13, fontWeight: '600' }}>
+          Report Issue
+        </Text>
+      </Pressable>
+
+      <ReportModal
+        visible={reportOpen}
+        targetType="liveSession" // performance/[id].tsx içinde "performance"
+        targetId={id!}
+        onClose={() => setReportOpen(false)}
+      />
     </ScrollView>
   );
 }
